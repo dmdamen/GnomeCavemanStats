@@ -4,6 +4,10 @@ GNOME Shell extension that shows how many tokens [Caveman](https://caveman.sh) s
 The top bar shows today's saved tokens; the dropdown shows today, the last 7 and the last 30 days
 (saved tokens, % of input, requests, ≈$ saved).
 
+![Top bar and dropdown](screenshots/menu.png)
+
+![Preferences](screenshots/prefs.png)
+
 Data comes from `caveman stats --json --days 30` (schema `caveman.stats.v1`), run every 5 minutes
 (configurable) and when the menu is opened with data older than a minute. Days are UTC, like the CLI.
 
