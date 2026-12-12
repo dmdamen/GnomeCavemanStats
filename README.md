@@ -1,0 +1,29 @@
+# Caveman Stats
+
+GNOME Shell extension that shows how many tokens [Caveman](https://caveman.sh) saved you.
+The top bar shows today's saved tokens; the dropdown shows today, the last 7 and the last 30 days
+(saved tokens, % of input, requests, ≈$ saved).
+
+Data comes from `caveman stats --json --days 30` (schema `caveman.stats.v1`), run every 5 minutes
+(configurable) and when the menu is opened with data older than a minute. Days are UTC, like the CLI.
+
+## Layout
+
+- `lib/` – all logic, unit tested (command runner, stats parsing, formatting, view model, poller)
+- `extension.js`, `prefs.js` – thin GNOME Shell / Adw glue, covered by the smoke test
+- `test/` – gjs test harness, fixtures (`fake-caveman`, `stats.json`) and the headless smoke test
+
+## Development (all inside podman)
+
+    ./dev build-image   # once
+    ./dev test          # unit tests
+    ./dev coverage      # tests + lcov report in coverage/html, fails below 95% line coverage
+    ./dev smoke         # headless GNOME Shell with the fake CLI
+    ./dev pack          # caveman-stats@dmdamen.github.io.zip
+
+## Install from the checkout
+
+    ln -s "$PWD" ~/.local/share/gnome-shell/extensions/caveman-stats@dmdamen.github.io
+    ./dev schemas
+    # log out and back in (Wayland), then:
+    gnome-extensions enable caveman-stats@dmdamen.github.io

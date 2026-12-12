@@ -1,0 +1,29 @@
+{
+  "schema": "caveman.stats.v1",
+  "generated_at": "2026-12-12T10:33:46Z",
+  "window": {
+    "from": "2026-11-13T00:00:00Z",
+    "to": "2026-12-12T10:33:46Z",
+    "days": 30,
+    "lifetime": false
+  },
+  "totals": {
+    "requests": 81,
+    "before_tokens": 2434603,
+    "after_tokens": 2072141,
+    "saved_tokens": 362462,
+    "api_savings_usd": null,
+    "api_equivalent_savings_usd": 0.2829342056
+  },
+  "daily": [
+    {
+      "day": "2026-12-12",
+      "requests": 81,
+      "before_tokens": 2434603,
+      "after_tokens": 2072141,
+      "saved_tokens": 362462,
+      "api_savings_usd": null,
+      "api_equivalent_savings_usd": 0.2829342056
+    }
+  ]
+}

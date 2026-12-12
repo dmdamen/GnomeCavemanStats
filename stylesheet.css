@@ -1,0 +1,17 @@
+.caveman-stats-label { padding-left: 4px; }
+.caveman-stats-label.caveman-stats-stale { color: #f8c146; }
+
+.caveman-stats-row { spacing: 4px; min-width: 260px; }
+.caveman-stats-row-title { font-weight: bold; }
+.caveman-stats-row-detail { font-size: 0.85em; color: #aaaaaa; }
+
+.caveman-stats-trough {
+    height: 6px;
+    width: 260px;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+.caveman-stats-fill { height: 6px; border-radius: 3px; background-color: #8fbf5a; }
+
+.caveman-stats-status { color: #f8c146; }
+.caveman-stats-footer { font-size: 0.85em; color: #aaaaaa; }

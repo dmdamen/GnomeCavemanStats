@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Development wrapper: every tool runs inside the podman container.
+set -euo pipefail
+cd "$(dirname "$0")"
+IMAGE=caveman-stats-dev
+UUID=caveman-stats@dmdamen.github.io
+
+run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
+
+case "${1:-}" in
+  build-image) podman build -t "$IMAGE" -f Containerfile . ;;
+  test)        run "$IMAGE" gjs -m test/run.js ;;
+  coverage)
+    rm -rf coverage
+    run "$IMAGE" bash -c '
+      set -e
+      gjs --coverage-prefix=/src/lib --coverage-output=coverage -m test/run.js
+      genhtml -q -o coverage/html coverage/coverage.lcov
+      test/check-coverage.sh coverage/coverage.lcov 95' ;;
+  smoke)
+    # Headless GNOME Shell in a container, using test/fixtures/fake-caveman as the CLI.
+    [ -n "$(podman images -q caveman-stats-shell)" ] || podman build -t caveman-stats-shell -f Containerfile.shell .
+    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT caveman-stats-shell test/smoke.sh ;;
+  schemas)     run "$IMAGE" glib-compile-schemas schemas/ ;;
+  pack)
+    run "$IMAGE" bash -c "
+      set -e
+      glib-compile-schemas schemas/
+      rm -f $UUID.zip
+      zip -qr $UUID.zip metadata.json extension.js prefs.js stylesheet.css lib icons schemas
+      echo built $UUID.zip" ;;
+  *) echo "usage: ./dev {build-image|test|coverage|smoke|schemas|pack}" >&2; exit 2 ;;
+esac

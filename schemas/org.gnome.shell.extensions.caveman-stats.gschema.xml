@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.caveman-stats" path="/org/gnome/shell/extensions/caveman-stats/">
+    <key name="refresh-interval" type="u">
+      <default>300</default>
+      <range min="30" max="3600"/>
+      <summary>Refresh interval in seconds</summary>
+    </key>
+    <key name="caveman-path" type="s">
+      <default>''</default>
+      <summary>Path to the caveman CLI (empty: PATH, then ~/.caveman/cli/bin/caveman)</summary>
+    </key>
+  </schema>
+</schemalist>
