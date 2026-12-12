@@ -33,3 +33,7 @@ Data comes from `caveman stats --json --days 30` (schema `caveman.stats.v1`), ru
     ./dev schemas
     # log out and back in (Wayland), then:
     gnome-extensions enable gnome-caveman-stats@dmdamen.github.io
+
+## License
+
+GPL-2.0-only. See [LICENSE](LICENSE).
