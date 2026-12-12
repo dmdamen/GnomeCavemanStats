@@ -20,7 +20,12 @@ case "${1:-}" in
   smoke)
     # Headless GNOME Shell in a container, using test/fixtures/fake-caveman as the CLI.
     [ -n "$(podman images -q caveman-stats-shell)" ] || podman build -t caveman-stats-shell -f Containerfile.shell .
-    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT caveman-stats-shell test/smoke.sh ;;
+    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT caveman-stats-shell test/headless-shell.sh test/smoke.sh ;;
+  screenshots)
+    # Regenerates screenshots/*.png from the fake CLI. --privileged: the shell's PNG encoder
+    # (glycin) sandboxes itself with bwrap, which the default container confinement blocks.
+    [ -n "$(podman images -q caveman-stats-shell)" ] || podman build -t caveman-stats-shell -f Containerfile.shell .
+    podman run --rm --privileged -v "$PWD":/src caveman-stats-shell test/headless-shell.sh test/screenshots.sh ;;
   schemas)     run "$IMAGE" glib-compile-schemas schemas/ ;;
   pack)
     run "$IMAGE" bash -c "
@@ -29,5 +34,5 @@ case "${1:-}" in
       rm -f $UUID.zip
       zip -qr $UUID.zip metadata.json extension.js prefs.js stylesheet.css lib icons schemas
       echo built $UUID.zip" ;;
-  *) echo "usage: ./dev {build-image|test|coverage|smoke|schemas|pack}" >&2; exit 2 ;;
+  *) echo "usage: ./dev {build-image|test|coverage|smoke|screenshots|schemas|pack}" >&2; exit 2 ;;
 esac

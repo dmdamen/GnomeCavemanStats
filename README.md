@@ -15,7 +15,8 @@ Data comes from `caveman stats --json --days 30` (schema `caveman.stats.v1`), ru
 
 - `lib/` – all logic, unit tested (command runner, stats parsing, formatting, view model, poller)
 - `extension.js`, `prefs.js` – thin GNOME Shell / Adw glue, covered by the smoke test
-- `test/` – gjs test harness, fixtures (`fake-caveman`, `stats.json`) and the headless smoke test
+- `test/` – gjs test harness, fixtures (`fake-caveman`, `stats.json`) and the headless GNOME Shell
+  scenarios (smoke test, screenshots)
 
 ## Development (all inside podman)
 
@@ -23,6 +24,7 @@ Data comes from `caveman stats --json --days 30` (schema `caveman.stats.v1`), ru
     ./dev test          # unit tests
     ./dev coverage      # tests + lcov report in coverage/html, fails below 95% line coverage
     ./dev smoke         # headless GNOME Shell with the fake CLI
+    ./dev screenshots   # regenerate screenshots/ from the fake CLI (runs --privileged)
     ./dev pack          # caveman-stats@dmdamen.github.io.zip
 
 ## Install from the checkout
