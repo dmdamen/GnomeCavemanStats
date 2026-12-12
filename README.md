@@ -25,11 +25,11 @@ Data comes from `caveman stats --json --days 30` (schema `caveman.stats.v1`), ru
     ./dev coverage      # tests + lcov report in coverage/html, fails below 95% line coverage
     ./dev smoke         # headless GNOME Shell with the fake CLI
     ./dev screenshots   # regenerate screenshots/ from the fake CLI (runs --privileged)
-    ./dev pack          # caveman-stats@dmdamen.github.io.zip
+    ./dev pack          # gnome-caveman-stats@dmdamen.github.io.zip
 
 ## Install from the checkout
 
-    ln -s "$PWD" ~/.local/share/gnome-shell/extensions/caveman-stats@dmdamen.github.io
+    ln -s "$PWD" ~/.local/share/gnome-shell/extensions/gnome-caveman-stats@dmdamen.github.io
     ./dev schemas
     # log out and back in (Wayland), then:
-    gnome-extensions enable caveman-stats@dmdamen.github.io
+    gnome-extensions enable gnome-caveman-stats@dmdamen.github.io

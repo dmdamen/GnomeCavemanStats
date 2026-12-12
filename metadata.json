@@ -1,8 +1,8 @@
 {
     "name": "Caveman Stats",
     "description": "Shows how many tokens Caveman saved you (today, 7 and 30 days) in the top bar",
-    "uuid": "caveman-stats@dmdamen.github.io",
-    "url": "https://github.com/dmdamen/CavemanStats",
+    "uuid": "gnome-caveman-stats@dmdamen.github.io",
+    "url": "https://github.com/dmdamen/GnomeCavemanStats",
     "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
     "version": 1,
     "settings-schema": "org.gnome.shell.extensions.caveman-stats"

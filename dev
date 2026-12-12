@@ -2,8 +2,8 @@
 # Development wrapper: every tool runs inside the podman container.
 set -euo pipefail
 cd "$(dirname "$0")"
-IMAGE=caveman-stats-dev
-UUID=caveman-stats@dmdamen.github.io
+IMAGE=gnome-ext-caveman-stats-dev
+UUID=gnome-caveman-stats@dmdamen.github.io
 
 run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
 
@@ -19,13 +19,13 @@ case "${1:-}" in
       test/check-coverage.sh coverage/coverage.lcov 95' ;;
   smoke)
     # Headless GNOME Shell in a container, using test/fixtures/fake-caveman as the CLI.
-    [ -n "$(podman images -q caveman-stats-shell)" ] || podman build -t caveman-stats-shell -f Containerfile.shell .
-    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT caveman-stats-shell test/headless-shell.sh test/smoke.sh ;;
+    [ -n "$(podman images -q gnome-ext-caveman-stats-shell)" ] || podman build -t gnome-ext-caveman-stats-shell -f Containerfile.shell .
+    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT gnome-ext-caveman-stats-shell test/headless-shell.sh test/smoke.sh ;;
   screenshots)
     # Regenerates screenshots/*.png from the fake CLI. --privileged: the shell's PNG encoder
     # (glycin) sandboxes itself with bwrap, which the default container confinement blocks.
-    [ -n "$(podman images -q caveman-stats-shell)" ] || podman build -t caveman-stats-shell -f Containerfile.shell .
-    podman run --rm --privileged -v "$PWD":/src caveman-stats-shell test/headless-shell.sh test/screenshots.sh ;;
+    [ -n "$(podman images -q gnome-ext-caveman-stats-shell)" ] || podman build -t gnome-ext-caveman-stats-shell -f Containerfile.shell .
+    podman run --rm --privileged -v "$PWD":/src gnome-ext-caveman-stats-shell test/headless-shell.sh test/screenshots.sh ;;
   schemas)     run "$IMAGE" glib-compile-schemas schemas/ ;;
   pack)
     run "$IMAGE" bash -c "

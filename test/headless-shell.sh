@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Runs inside the caveman-stats-shell container: starts a headless GNOME Shell with the
+# Runs inside the gnome-ext-caveman-stats-shell container: starts a headless GNOME Shell with the
 # extension enabled (CLI replaced by test/fixtures/fake-caveman), then sources the scenario
 # script given as $1 with $UUID, $EXT, $A (the panel button) and ev (Shell.Eval) available.
 set -euo pipefail
-export UUID=caveman-stats@dmdamen.github.io
+export UUID=gnome-caveman-stats@dmdamen.github.io
 export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/xdg
 export EXT="$HOME/.local/share/gnome-shell/extensions/$UUID"
 
