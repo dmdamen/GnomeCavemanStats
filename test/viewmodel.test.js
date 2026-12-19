@@ -43,6 +43,11 @@ describe('buildViewModel', () => {
         expect(buildViewModel(state({error: new Error('x')}), {now}).status).toBe('Error: x');
     });
 
+    it('only says loading while there is nothing to show', () => {
+        expect(buildViewModel(state({data: null, updatedAt: null}), {now}).status).toBeNull();
+        expect(buildViewModel(state({loading: true}), {now}).status).toBeNull();
+    });
+
     it('has no status when all is well', () => {
         expect(buildViewModel(state(), {now}).status).toBeNull();
     });

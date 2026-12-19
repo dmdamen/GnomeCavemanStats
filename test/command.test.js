@@ -19,6 +19,20 @@ describe('resolveCavemanPath', () => {
         expect(resolveCavemanPath('', {home: '/h', which: () => '/usr/bin/caveman'})).toBe('/usr/bin/caveman');
     });
 
+    it('only expands a leading ~/', () => {
+        expect(resolveCavemanPath('~caveman', {home: '/h', which: () => null})).toBe('~caveman');
+        expect(resolveCavemanPath('/x/~/caveman', {home: '/h', which: () => null})).toBe('/x/~/caveman');
+    });
+
+    it('looks for a program called caveman', () => {
+        let asked = null;
+        resolveCavemanPath('', {home: '/h', which: name => {
+            asked = name;
+            return null;
+        }});
+        expect(asked).toBe('caveman');
+    });
+
     it('falls back to the default install location', () => {
         expect(resolveCavemanPath('', {home: '/h', which: () => null})).toBe('/h/.caveman/cli/bin/caveman');
     });
@@ -36,6 +50,16 @@ describe('runJson', () => {
     it('reports a missing executable', async () => {
         const e = await expect(runJson(['/nonexistent/caveman'], null)).toReject(CavemanNotFoundError);
         expect(e.userMessage).toBe('caveman not found at /nonexistent/caveman. Install it or set its path in the preferences.');
+    });
+
+    it('skips leading blank stderr lines', async () => {
+        const e = await expect(runJson([fake, 'blank-first'], null)).toReject(CommandFailedError);
+        expect(e.userMessage).toBe('caveman failed: disk full');
+    });
+
+    it('explains unparseable output', async () => {
+        const e = await expect(runJson([fake, 'garbage'], null)).toReject(StatsFormatError);
+        expect(e.userMessage.startsWith('Unexpected caveman stats output: ')).toBeTruthy();
     });
 
     it('reports a non-zero exit with the first stderr line', async () => {

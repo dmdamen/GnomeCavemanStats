@@ -25,6 +25,7 @@ describe('formatTokens', () => {
 
     it('rounds up into the next unit', () => {
         expect(formatTokens(999_600)).toBe('1M');
+        expect(formatTokens(999.96e9)).toBe('1000B');
     });
 });
 
@@ -36,6 +37,7 @@ describe('formatUsd', () => {
 
     it('shows a lower bound for tiny amounts', () => {
         expect(formatUsd(0.004)).toBe('<$0.01');
+        expect(formatUsd(0.005)).toBe('$0.01');
     });
 
     it('returns null when unpriced', () => {
@@ -59,5 +61,11 @@ describe('formatAge', () => {
         expect(formatAge(5 * 60e3)).toBe('5m ago');
         expect(formatAge(3 * 3600e3 + 60e3)).toBe('3h ago');
         expect(formatAge(2 * 86400e3)).toBe('2d ago');
+    });
+
+    it('switches unit exactly at a minute, an hour and a day', () => {
+        expect(formatAge(60e3)).toBe('1m ago');
+        expect(formatAge(3600e3)).toBe('1h ago');
+        expect(formatAge(86400e3)).toBe('1d ago');
     });
 });

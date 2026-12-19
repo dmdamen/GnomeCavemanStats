@@ -50,6 +50,30 @@ describe('normalizeStats', () => {
         expect(normalizeStats(json, now).month.savedUsd).toBe(1.25);
     });
 
+    it('leaves rows dated after today out of the week', () => {
+        const json = fixture();
+        json.daily = [day('2026-12-12', 10, 100), day('2026-12-13', 20, 200)];
+        expect(normalizeStats(json, now).week.savedTokens).toBe(10);
+    });
+
+    it('names what is wrong', () => {
+        const message = json => {
+            try {
+                normalizeStats(json, now);
+            } catch (e) {
+                return e.userMessage;
+            }
+            return null;
+        };
+        const prefix = 'Unexpected caveman stats output: ';
+        expect(message('text')).toBe(`${prefix}not a JSON object`);
+        expect(message({...fixture(), schema: 'caveman.stats.v2'})).toBe(`${prefix}unsupported schema caveman.stats.v2`);
+        expect(message({...fixture(), totals: null})).toBe(`${prefix}missing totals or daily`);
+        const json = fixture();
+        json.totals.requests = NaN;
+        expect(message(json)).toBe(`${prefix}requests is not a number`);
+    });
+
     it('rejects an unknown schema', () => {
         const json = fixture();
         json.schema = 'caveman.stats.v2';

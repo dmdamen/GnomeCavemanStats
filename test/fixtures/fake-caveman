@@ -5,6 +5,7 @@ case "$1" in
   ok)          echo '{"hello": "world"}' ;;
   fail)        echo '--days must be an integer' >&2; echo 'usage: ...' >&2; exit 2 ;;
   silent-fail) exit 3 ;;
+  blank-first) printf '\n  disk full\n' >&2; exit 4 ;;
   garbage)     echo 'not json' ;;
   slow)        sleep 5 ;;
   *)           cat "$(dirname "$0")/stats.json" ;;

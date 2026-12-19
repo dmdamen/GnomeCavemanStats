@@ -1,14 +1,9 @@
 // Discovers test/**/*.test.js, runs them, and exits non-zero on failure.
+import './stryker-env.js';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import System from 'system';
 import {run} from './harness.js';
-
-// Stryker (./dev mutants) names the active mutant in an environment variable and its
-// instrumented code reads it from process.env, which GJS lacks: hand it over.
-const mutant = GLib.getenv('__STRYKER_ACTIVE_MUTANT__');
-if (mutant !== null)
-    globalThis.process = {env: {__STRYKER_ACTIVE_MUTANT__: mutant}};
 
 const testDir = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 
