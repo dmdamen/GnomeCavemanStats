@@ -23,6 +23,9 @@ Data comes from `caveman stats --json --days 30` (schema `caveman.stats.v1`), ru
     ./dev build-image   # once
     ./dev test          # unit tests
     ./dev coverage      # tests + lcov report in coverage/html, fails below 95% line coverage
+    ./dev lint          # ESLint (GNOME Shell code style)
+    ./dev mutants       # mutation testing of lib/ (Stryker); --diff for changes since HEAD
+    ./dev check         # lint + coverage + mutants --diff: run before every commit
     ./dev smoke         # headless GNOME Shell with the fake CLI
     ./dev screenshots   # regenerate screenshots/ from the fake CLI (runs --privileged)
     ./dev pack          # gnome-caveman-stats@dmdamen.github.io.zip

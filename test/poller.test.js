@@ -140,8 +140,6 @@ describe('Poller', () => {
         expect(calls.length).toBe(1);
     });
 
-
-
     it('reschedules when the interval changes', async () => {
         results.push({v: 1});
         poller = make();

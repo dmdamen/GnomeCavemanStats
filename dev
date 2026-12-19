@@ -7,16 +7,49 @@ UUID=gnome-caveman-stats@dmdamen.github.io
 
 run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
 
-case "${1:-}" in
-  build-image) podman build -t "$IMAGE" -f Containerfile . ;;
-  test)        run "$IMAGE" gjs -m test/run.js ;;
-  coverage)
+coverage() {
     rm -rf coverage
     run "$IMAGE" bash -c '
       set -e
       gjs --coverage-prefix=/src/lib --coverage-output=coverage -m test/run.js
       genhtml -q -o coverage/html coverage/coverage.lcov
-      test/check-coverage.sh coverage/coverage.lcov 95' ;;
+      test/check-coverage.sh coverage/coverage.lcov 95'
+}
+
+lint() { run "$IMAGE" /node_modules/.bin/eslint .; }
+
+# Stryker plants one small bug at a time in lib/ and fails when the tests still pass:
+# every surviving mutant is code no test guards. Timeouts count as caught.
+# mutants [FILE...] runs lib/ (or just FILE...); mutants --diff only the lib/ lines
+# changed since HEAD (part of ./dev check).
+mutants() {
+    local args=()
+    if [[ ${1:-} == --diff ]]; then
+        local ranges
+        ranges=$({ git diff -U0 HEAD -- 'lib/*.js'
+                   git ls-files --others --exclude-standard -- 'lib/*.js' | while read -r f; do
+                       git diff -U0 --no-index /dev/null "$f" || true
+                   done; } | awk '
+            /^\+\+\+ b\// { file = substr($0, 7) }
+            /^@@/ {
+                split($3, a, ","); first = substr(a[1], 2); n = (a[2] == "" ? 1 : a[2])
+                if (n > 0) { printf "%s%s:%d-%d", sep, file, first, first + n - 1; sep = "," }
+            }')
+        if [[ -z $ranges ]]; then echo "mutants: no lib/ changes since HEAD"; return; fi
+        args=(--mutate "$ranges")
+    elif (($#)); then
+        local IFS=,; args=(--mutate "$*")
+    fi
+    run "$IMAGE" /node_modules/.bin/stryker run stryker.config.json "${args[@]}"
+}
+
+case "${1:-}" in
+  build-image) podman build -t "$IMAGE" -f Containerfile . ;;
+  test)        run "$IMAGE" gjs -m test/run.js ;;
+  coverage)    coverage ;;
+  lint)        lint ;;
+  mutants)     shift; mutants "$@" ;;
+  check)       lint; coverage; mutants --diff ;;
   smoke)
     # Headless GNOME Shell in a container, using test/fixtures/fake-caveman as the CLI.
     [ -n "$(podman images -q gnome-ext-caveman-stats-shell)" ] || podman build -t gnome-ext-caveman-stats-shell -f Containerfile.shell .
@@ -34,5 +67,5 @@ case "${1:-}" in
       rm -f $UUID.zip
       zip -qr $UUID.zip metadata.json extension.js prefs.js stylesheet.css lib icons schemas
       echo built $UUID.zip" ;;
-  *) echo "usage: ./dev {build-image|test|coverage|smoke|screenshots|schemas|pack}" >&2; exit 2 ;;
+  *) echo "usage: ./dev {build-image|test|coverage|lint|mutants [--diff|FILE...]|check|smoke|screenshots|schemas|pack}" >&2; exit 2 ;;
 esac
