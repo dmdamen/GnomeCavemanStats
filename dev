@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 IMAGE=gnome-ext-caveman-stats-dev
 UUID=gnome-caveman-stats@dmdamen.github.io
 
-run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
+run() { podman run --rm --init --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
 
 coverage() {
     rm -rf coverage
@@ -40,7 +40,9 @@ mutants() {
     elif (($#)); then
         local IFS=,; args=(--mutate "$*")
     fi
-    run "$IMAGE" /node_modules/.bin/stryker run stryker.config.json "${args[@]}"
+    # The checkout is the container's HOME: keep what a mutant writes to ~ or /tmp
+    # (a mutated path, say) inside the throwaway container instead.
+    run -e HOME=/tmp/home -e TMPDIR=/tmp "$IMAGE" /node_modules/.bin/stryker run stryker.config.json "${args[@]}"
 }
 
 case "${1:-}" in
