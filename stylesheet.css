@@ -1,3 +1,5 @@
+/* The theme pads status icons 0 6px with a 0 4px margin; drop the side facing the label. */
+#panel .panel-button .system-status-icon.caveman-stats-icon { padding-right: 0; margin-right: 0; }
 .caveman-stats-label { padding-left: 4px; }
 .caveman-stats-label.caveman-stats-stale { color: #f8c146; }
 
