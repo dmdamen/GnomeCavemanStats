@@ -2,7 +2,8 @@
 
 GNOME Shell extension that shows how many tokens [Caveman](https://caveman.sh) saved you.
 The top bar shows today's saved tokens; the dropdown shows today, the last 7 and the last 30 days
-(saved tokens, % of input, requests, ≈$ saved).
+(saved tokens, % of input, requests, ≈$ saved). A full bar equals your best day of the last 30 days
+(days with fewer than 20 requests don't count).
 
 ![Top bar and dropdown](screenshots/menu.png)
 
@@ -15,7 +16,7 @@ Data comes from `caveman stats --json --days 30` (schema `caveman.stats.v1`), ru
 
 - `lib/` – all logic, unit tested (command runner, stats parsing, formatting, view model, poller)
 - `extension.js`, `prefs.js` – thin GNOME Shell / Adw glue, covered by the smoke test
-- `test/` – gjs test harness, fixtures (`fake-caveman`, `stats.json`) and the headless GNOME Shell
+- `test/` – gjs test harness, fixtures (`fake-caveman`, `demo-caveman`, `stats.json`) and the headless GNOME Shell
   scenarios (smoke test, screenshots)
 
 ## Development (all inside podman)

@@ -43,6 +43,22 @@ describe('normalizeStats', () => {
         expect(s.today).toEqual({requests: 0, savedTokens: 0, beforeTokens: 0, savedUsd: null});
     });
 
+    it('finds the best day among days with at least 20 requests', () => {
+        const json = fixture();
+        json.daily = [
+            day('2026-12-12', 10, 100, null, null, 50),
+            day('2026-12-02', 20, 100, null, null, 20),
+            day('2026-12-01', 90, 100, null, null, 19),
+        ];
+        expect(normalizeStats(json, now).bestDayRatio).toBe(0.2);
+    });
+
+    it('has no best day when no busy day saved anything', () => {
+        const json = fixture();
+        json.daily = [day('2026-12-12', 0, 100, null, null, 50), day('2026-12-11', 90, 100)];
+        expect(normalizeStats(json, now).bestDayRatio).toBeNull();
+    });
+
     it('adds API and subscription-equivalent savings', () => {
         const json = fixture();
         json.totals.api_savings_usd = 1;

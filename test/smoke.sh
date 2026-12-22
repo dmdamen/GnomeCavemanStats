@@ -3,6 +3,7 @@ echo "state:  $(gnome-extensions info "$UUID" | grep -i state)"
 echo "label:  $(ev "$A._label.text")"
 ev "$A.menu.open()" >/dev/null; sleep 1
 echo "rows:   $(ev "$A._rows.filter(r => r.visible).map(r => r._title.text + \" \" + r._value.text + \" | \" + r._detail.text).join(\"; \")")"
+echo "scale:  $(ev "$A._scale.visible ? $A._scale.label.text : \"(none)\"")"
 echo "status: $(ev "$A._status.visible ? $A._status.label.text : \"(none)\"")"
 echo "footer: $(ev "$A._footer.label.text")"
 WAYLAND_DISPLAY=wayland-0 gnome-extensions prefs "$UUID" || echo "prefs: failed to open"; sleep 3

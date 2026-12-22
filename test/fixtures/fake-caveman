@@ -1,6 +1,6 @@
 #!/bin/sh
 # Stand-in for the caveman CLI in tests. First argument picks the behaviour;
-# anything else (e.g. `stats --json --days 30` in the smoke test) prints the fixture.
+# anything else prints the fixture.
 case "$1" in
   ok)          echo '{"hello": "world"}' ;;
   fail)        echo '--days must be an integer' >&2; echo 'usage: ...' >&2; exit 2 ;;

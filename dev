@@ -53,11 +53,11 @@ case "${1:-}" in
   mutants)     shift; mutants "$@" ;;
   check)       lint; coverage; mutants --diff ;;
   smoke)
-    # Headless GNOME Shell in a container, using test/fixtures/fake-caveman as the CLI.
+    # Headless GNOME Shell in a container, using test/fixtures/demo-caveman as the CLI.
     [ -n "$(podman images -q gnome-ext-caveman-stats-shell)" ] || podman build -t gnome-ext-caveman-stats-shell -f Containerfile.shell .
     podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT gnome-ext-caveman-stats-shell test/headless-shell.sh test/smoke.sh ;;
   screenshots)
-    # Regenerates screenshots/*.png from the fake CLI. --privileged: the shell's PNG encoder
+    # Regenerates screenshots/*.png from the demo CLI. --privileged: the shell's PNG encoder
     # (glycin) sandboxes itself with bwrap, which the default container confinement blocks.
     [ -n "$(podman images -q gnome-ext-caveman-stats-shell)" ] || podman build -t gnome-ext-caveman-stats-shell -f Containerfile.shell .
     podman run --rm --privileged -v "$PWD":/src gnome-ext-caveman-stats-shell test/headless-shell.sh test/screenshots.sh ;;

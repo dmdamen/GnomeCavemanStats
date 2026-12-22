@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Stand-in for the caveman CLI in the headless shell: a month of usage ending today (UTC)."""
+import json
+from datetime import datetime, timedelta, timezone
+
+# (days ago, requests, tokens before, tokens saved)
+USAGE = [
+    (0, 81, 2434603, 362462),
+    (1, 140, 5200000, 1144000),
+    (3, 95, 3900000, 507000),
+    (5, 160, 6100000, 976000),
+    (9, 120, 4800000, 480000),
+    (16, 210, 7500000, 900000),
+    (24, 75, 2600000, 286000),
+]
+USD_PER_TOKEN = 0.78e-6
+
+now = datetime.now(timezone.utc)
+
+
+def row(requests, before, saved):
+    return {
+        "requests": requests,
+        "before_tokens": before,
+        "after_tokens": before - saved,
+        "saved_tokens": saved,
+        "api_savings_usd": None,
+        "api_equivalent_savings_usd": saved * USD_PER_TOKEN,
+    }
+
+
+print(json.dumps({
+    "schema": "caveman.stats.v1",
+    "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "totals": row(*(sum(column) for column in list(zip(*USAGE))[1:])),
+    "daily": [{"day": f"{now - timedelta(days=ago):%Y-%m-%d}", **row(*usage)} for ago, *usage in USAGE],
+}))

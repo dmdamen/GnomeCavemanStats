@@ -78,6 +78,10 @@ class Indicator extends PanelMenu.Button {
             return item;
         });
 
+        this._scale = new PopupMenu.PopupMenuItem('', {reactive: false});
+        this._scale.label.add_style_class_name('caveman-stats-footer');
+        this.menu.addMenuItem(this._scale);
+
         this._status = new PopupMenu.PopupMenuItem('', {reactive: false});
         this._status.label.add_style_class_name('caveman-stats-status');
         this._status.label.clutter_text.line_wrap = true;
@@ -110,6 +114,8 @@ class Indicator extends PanelMenu.Button {
                 item.update(row);
         });
 
+        this._scale.label.text = vm.scale ?? '';
+        this._scale.visible = Boolean(vm.scale);
         this._status.label.text = vm.status ?? '';
         this._status.visible = Boolean(vm.status);
         this._footer.label.text = vm.footer;

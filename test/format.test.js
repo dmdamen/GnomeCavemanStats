@@ -1,5 +1,5 @@
 import {describe, it, expect} from './harness.js';
-import {formatTokens, formatUsd, savedPercent, formatAge} from '../lib/format.js';
+import {formatTokens, formatUsd, savedRatio, formatPercent, formatAge} from '../lib/format.js';
 
 describe('formatTokens', () => {
     it('keeps small numbers exact', () => {
@@ -45,13 +45,19 @@ describe('formatUsd', () => {
     });
 });
 
-describe('savedPercent', () => {
+describe('formatPercent', () => {
+    it('rounds to whole percents', () => {
+        expect(formatPercent(0.1489)).toBe('15%');
+    });
+});
+
+describe('savedRatio', () => {
     it('is saved divided by the uncompressed size', () => {
-        expect(savedPercent({savedTokens: 362462, beforeTokens: 2434603})).toBe(15);
+        expect(savedRatio({savedTokens: 25, beforeTokens: 100})).toBe(0.25);
     });
 
     it('is null without traffic', () => {
-        expect(savedPercent({savedTokens: 0, beforeTokens: 0})).toBeNull();
+        expect(savedRatio({savedTokens: 0, beforeTokens: 0})).toBeNull();
     });
 });
 
