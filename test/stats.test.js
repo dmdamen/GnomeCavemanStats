@@ -8,9 +8,8 @@ const dir = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 const fixture = () => JSON.parse(new TextDecoder().decode(
     Gio.File.new_for_path(`${dir}/fixtures/stats.json`).load_contents(null)[1]));
 
-const day = (d, saved, before, usd = null, apiUsd = null, requests = 1) => ({
+const day = (d, saved, before, requests = 1) => ({
     day: d, requests, before_tokens: before, after_tokens: before - saved, saved_tokens: saved,
-    api_savings_usd: apiUsd, api_equivalent_savings_usd: usd,
 });
 
 const now = new Date('2026-12-12T10:40:00Z');
@@ -18,7 +17,7 @@ const now = new Date('2026-12-12T10:40:00Z');
 describe('normalizeStats', () => {
     it('reads the real caveman stats output', () => {
         const s = normalizeStats(fixture(), now);
-        expect(s.today).toEqual({requests: 81, savedTokens: 362462, beforeTokens: 2434603, savedUsd: 0.2829342056});
+        expect(s.today).toEqual({requests: 81, savedTokens: 362462, beforeTokens: 2434603});
         expect(s.week).toEqual(s.today);
         expect(s.month).toEqual(s.today);
         expect(s.generatedAt).toEqual(new Date('2026-12-12T10:33:46Z'));
@@ -27,43 +26,36 @@ describe('normalizeStats', () => {
     it('splits daily rows into today and the last 7 UTC days', () => {
         const json = fixture();
         json.daily = [
-            day('2026-12-12', 10, 100, 0.5),
-            day('2026-12-06', 20, 200, null, 1),
-            day('2026-12-05', 40, 400, 2),
+            day('2026-12-12', 10, 100),
+            day('2026-12-06', 20, 200),
+            day('2026-12-05', 40, 400),
         ];
         const s = normalizeStats(json, now);
-        expect(s.today).toEqual({requests: 1, savedTokens: 10, beforeTokens: 100, savedUsd: 0.5});
-        expect(s.week).toEqual({requests: 2, savedTokens: 30, beforeTokens: 300, savedUsd: 1.5});
+        expect(s.today).toEqual({requests: 1, savedTokens: 10, beforeTokens: 100});
+        expect(s.week).toEqual({requests: 2, savedTokens: 30, beforeTokens: 300});
     });
 
     it('reports zero for a period without activity', () => {
         const json = fixture();
         json.daily = [day('2026-12-01', 10, 100)];
         const s = normalizeStats(json, now);
-        expect(s.today).toEqual({requests: 0, savedTokens: 0, beforeTokens: 0, savedUsd: null});
+        expect(s.today).toEqual({requests: 0, savedTokens: 0, beforeTokens: 0});
     });
 
     it('finds the best day among days with at least 20 requests', () => {
         const json = fixture();
         json.daily = [
-            day('2026-12-12', 10, 100, null, null, 50),
-            day('2026-12-02', 20, 100, null, null, 20),
-            day('2026-12-01', 90, 100, null, null, 19),
+            day('2026-12-12', 10, 100, 50),
+            day('2026-12-02', 20, 100, 20),
+            day('2026-12-01', 90, 100, 19),
         ];
         expect(normalizeStats(json, now).bestDayRatio).toBe(0.2);
     });
 
     it('has no best day when no busy day saved anything', () => {
         const json = fixture();
-        json.daily = [day('2026-12-12', 0, 100, null, null, 50), day('2026-12-11', 90, 100)];
+        json.daily = [day('2026-12-12', 0, 100, 50), day('2026-12-11', 90, 100)];
         expect(normalizeStats(json, now).bestDayRatio).toBeNull();
-    });
-
-    it('adds API and subscription-equivalent savings', () => {
-        const json = fixture();
-        json.totals.api_savings_usd = 1;
-        json.totals.api_equivalent_savings_usd = 0.25;
-        expect(normalizeStats(json, now).month.savedUsd).toBe(1.25);
     });
 
     it('leaves rows dated after today out of the week', () => {

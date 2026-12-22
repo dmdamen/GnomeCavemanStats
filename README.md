@@ -2,7 +2,7 @@
 
 GNOME Shell extension that shows how many tokens [Caveman](https://caveman.sh) saved you.
 The top bar shows today's saved tokens; the dropdown shows today, the last 7 and the last 30 days
-(saved tokens, % of input, requests, ≈$ saved). A full bar equals your best day of the last 30 days
+(saved tokens, % of input, requests). A full bar equals your best day of the last 30 days
 (days with fewer than 20 requests don't count).
 
 ![Top bar and dropdown](screenshots/menu.png)

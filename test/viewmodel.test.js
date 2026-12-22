@@ -3,11 +3,11 @@ import {buildViewModel} from '../lib/viewmodel.js';
 import {CommandFailedError} from '../lib/errors.js';
 
 const now = new Date('2026-12-12T10:40:00Z');
-const period = (savedTokens, beforeTokens, requests, savedUsd) => ({savedTokens, beforeTokens, requests, savedUsd});
+const period = (savedTokens, beforeTokens, requests) => ({savedTokens, beforeTokens, requests});
 const data = {
-    today: period(362462, 2434603, 81, 0.2829),
-    week: period(1_500_000, 6_000_000, 1, null),
-    month: period(0, 0, 0, null),
+    today: period(362462, 2434603, 81),
+    week: period(1_500_000, 6_000_000, 1),
+    month: period(0, 0, 0),
     bestDayRatio: 0.5,
     generatedAt: now,
 };
@@ -20,7 +20,7 @@ describe('buildViewModel', () => {
 
     it('builds one row per period', () => {
         expect(buildViewModel(state(), {now}).rows).toEqual([
-            {label: 'Today', valueText: '362k saved (15%)', detailText: '81 requests · ≈$0.28 saved', fraction: 362462 / 2434603 / 0.5},
+            {label: 'Today', valueText: '362k saved (15%)', detailText: '81 requests', fraction: 362462 / 2434603 / 0.5},
             {label: 'Last 7 days', valueText: '1.5M saved (25%)', detailText: '1 request', fraction: 0.5},
             {label: 'Last 30 days', valueText: 'No traffic', detailText: '0 requests', fraction: 0},
         ]);
@@ -43,7 +43,7 @@ describe('buildViewModel', () => {
     });
 
     it('leaves the bars empty when nothing was saved', () => {
-        const none = period(0, 100, 1, null);
+        const none = period(0, 100, 1);
         const nothingSaved = {...data, today: none, week: none, month: none, bestDayRatio: null};
         const vm = buildViewModel(state({data: nothingSaved}), {now});
         expect(vm.rows.map(r => r.fraction)).toEqual([0, 0, 0]);
@@ -51,7 +51,7 @@ describe('buildViewModel', () => {
     });
 
     it('leaves the bar empty when tokens were added instead of saved', () => {
-        const vm = buildViewModel(state({data: {...data, today: period(-10, 100, 1, null)}}), {now});
+        const vm = buildViewModel(state({data: {...data, today: period(-10, 100, 1)}}), {now});
         expect(vm.rows[0].fraction).toBe(0);
     });
 

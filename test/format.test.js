@@ -1,5 +1,5 @@
 import {describe, it, expect} from './harness.js';
-import {formatTokens, formatUsd, savedRatio, formatPercent, formatAge} from '../lib/format.js';
+import {formatTokens, savedRatio, formatPercent, formatAge} from '../lib/format.js';
 
 describe('formatTokens', () => {
     it('keeps small numbers exact', () => {
@@ -26,22 +26,6 @@ describe('formatTokens', () => {
     it('rounds up into the next unit', () => {
         expect(formatTokens(999_600)).toBe('1M');
         expect(formatTokens(999.96e9)).toBe('1000B');
-    });
-});
-
-describe('formatUsd', () => {
-    it('shows cents', () => {
-        expect(formatUsd(0.2829)).toBe('$0.28');
-        expect(formatUsd(12)).toBe('$12.00');
-    });
-
-    it('shows a lower bound for tiny amounts', () => {
-        expect(formatUsd(0.004)).toBe('<$0.01');
-        expect(formatUsd(0.005)).toBe('$0.01');
-    });
-
-    it('returns null when unpriced', () => {
-        expect(formatUsd(null)).toBeNull();
     });
 });
 

@@ -18,7 +18,7 @@ describe('makeFetcher', () => {
         });
         const s = await fetch('cancellable');
         expect(calls).toEqual([{argv: ['/bin/caveman', 'stats', '--json', '--days', '30'], c: 'cancellable'}]);
-        expect(s.month).toEqual({requests: 0, savedTokens: 0, beforeTokens: 0, savedUsd: null});
+        expect(s.month).toEqual({requests: 0, savedTokens: 0, beforeTokens: 0});
     });
 
     it('defaults to running the real command', async () => {
